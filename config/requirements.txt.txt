@@ -1,0 +1,13 @@
+# Data Manipulation
+numpy>=1.23.5
+pandas>=1.5.3
+
+# Machine Learning
+scikit-learn>=1.2.2
+
+# Visualization
+matplotlib>=3.7.1
+seaborn>=0.12.2
+
+# Jupyter Environment (Optional but recommended for .ipynb files)
+ipykernel>=6.21.0
