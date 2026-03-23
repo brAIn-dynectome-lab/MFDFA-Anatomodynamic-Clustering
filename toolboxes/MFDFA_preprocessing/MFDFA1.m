@@ -1,4 +1,4 @@
-function [Hq,tq,hq,Dq,Fq] = MFDFA1(signal,scale,q,m)
+function [Hq,tq,hq,Dq,Fq] = MFDFA1(signal,scale,q,m) %(from Ihlen et al 2012)
 % Multifractal detrended fluctuation analysis (MFDFA)
 %
 % [Hq,tq,hq,Dq,Fq]=MFDFA(signal,scale,q,m,Fig);

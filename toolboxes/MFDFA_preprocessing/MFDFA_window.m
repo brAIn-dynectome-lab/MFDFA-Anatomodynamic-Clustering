@@ -6,10 +6,10 @@ function [T_sz, time_no_ne_idx, time_yes_e_idx] = MFDFA_window(xrange, scale, si
 %   xrange   - Time range vector (length defines windows)
 %   scale    - Vector of scales for fluctuation analysis
 %   signals  - Cell array {n_contacts x n_windows} of signal time series
-%   winlimit - Maximum window index to analyze
+%   winlimit - Adjust the maximum window index to analyze by this limit
 %
 % Outputs:
-%   T_sz          - Table of Hurst exponents and MFDFA-derived features
+%   T_sz          - Table of generalized Hurst exponents (h(q=2)) and MFDFA-derived features
 %   time_no_ne_idx- Contacts with failed parabola fits in >=1 window
 %   time_yes_e_idx- Contacts with perfect parabola fits across all windows
 %
@@ -32,13 +32,13 @@ preprocessed = cell(n_contacts, winlimit);
 for i = 1:n_contacts
     for j = 1:length(xrange)-winlimit
         signal = signals{i,j};        
-        % Quick local Hurst estimate to guide preprocessing
+        % Quick local Hurst estimate to guide preprocessing (based on suggestion from Ihlen et al 2012)
         X = cumsum(signal - mean(signal));
         F = compute_fluctuation_function(X, scale, m);
-        H_local = polyfit(log2(scale), log2(F), 1);
-        H_local = H_local(1);
+        C = polyfit(log2(scale), log2(F), 1);
+        H = C(1);
         % Adaptive preprocessing based on Hurst exponent
-        preprocessed{i,j} = preprocess_signal(signal, H_local);        
+        preprocessed{i,j} = preprocess_signal(signal, H);        
         % Full MFDFA
         [Hq{i,j}, ~, hq{i,j}, Dq{i,j}, ~] = MFDFA1(preprocessed{i,j}, scales, q, m);
     end
@@ -72,7 +72,7 @@ function F = compute_fluctuation_function(X, scale, m)
     end
 end
 
-function sig_x = preprocess_signal(signal, H) %based off suggestions from Ihlen et al (2012)
+function sig_x = preprocess_signal(signal, H) %based on suggestions from Ihlen et al (2012)
     if H < 0.2
         sig_x = cumsum(signal - mean(signal));
     elseif H >= 0.2 && H < 1.2
